@@ -14,14 +14,22 @@ animate, save/open scenes). Canvas click-to-select and modifier-click
 multi-selection are wired. Dragging, marquee selection and z-order changes still
 happen through the panels. The 3D editor can create, select, inspect, transform,
 save/open and undo/redo cubes, spheres, cylinders, cones, prisms, tori, arrows,
-lines, dots and parametric surfaces; 3D animations, trackers and grouping are
-not implemented.
+lines, dots and parametric surfaces. Mobject and camera animations exist in the
+engine; camera polar `theta`/`phi` controls and `ThetaTo` / `PhiTo` / `OrbitTo`
+are available from the Camera panel. 3D trackers and grouping are not
+implemented, and there is no dedicated 3D timeline panel yet.
+
+A reusable scene-authoring skill lives in
+[`skills/manim-web-scene-author/`](./skills/manim-web-scene-author/SKILL.md). It
+teaches agents to make minimal 2D scene-file edits with basic mobjects and
+tracker-driven animations, then validate them with Deno.
 
 ## Verification
 
 ```bash
 deno task check    # type-check (tsc --noEmit)
 deno task build    # tsc && vite build
+deno task validate-scene path/to/scene.json
 ```
 
 There are no browser/smoke tests in this repo. The user has explicitly preferred
@@ -178,9 +186,13 @@ selection. `Camera3D` is the only 3D world↔screen conversion point.
   disposed by the base class, geometry by the primitive.
 - `VectorValueEditor` renders a Z control only when the stored vector has a
   numeric `z`, so 2D x/y editing stays unchanged.
-- Grouping, animations, trackers, OrbitControls and a 3D timeline are
-  deliberately absent. Adding them is a separate task; extend the README and
-  this section when they land.
+- Camera orbit animations are `ThetaTo`, `PhiTo` and `OrbitTo` from
+  `camera3dAnimationRegistry.ts`. They target `camera-3d` with
+  `targetType: "camera3d"` and share the mobject timeline; camera state is
+  restored before animations so start angles are correct.
+- Grouping, 3D trackers, OrbitControls drag/pan/zoom and a dedicated 3D
+  timeline panel are deliberately absent. Polar sliders and camera animations
+  are present in the Camera panel.
 
 ### 1. One scene instance
 
@@ -409,9 +421,11 @@ behaviour.
 - **3D scenes are flat.** `Mobject3DManager` keeps a single root list in
   insertion order; there is no grouping, reparenting, layers panel or z-order
   API. The Scene panel lists roots only.
-- **The 3D editor has no animations, trackers or timeline.** Only Scene,
-  Inspector and Camera panels exist, and the bottom panel is Console only.
-  Do not wire 2D-only panels into `Editor3DShell`.
+- **The 3D editor has no 3D trackers or dedicated timeline panel.** Only
+  Scene, Inspector and Camera panels exist, and the bottom panel is Console
+  only. Mobject and camera animations run on the shared engine timeline; the
+  Camera panel has compact add/play/pause/stop controls. Do not wire 2D-only
+  panels into `Editor3DShell`.
 - **3D inspector edits need `sync()`.** Mutating a `Value` alone does not update
   the three.js node; `Inspector3DPanel` calls `mobject.sync()` after edits.
 - **3D undo/redo is snapshot-based and resets on open/close.** It lives in

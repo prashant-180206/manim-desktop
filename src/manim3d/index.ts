@@ -122,6 +122,7 @@ export {
   type Animation3DFactory,
 } from "./animation/animation3dProvider";
 export { Animation3DRegistry } from "./animation/animation3dRegistry";
+export { Camera3DAnimationRegistry } from "./animation/camera3dAnimationRegistry";
 export { Animation3DSystem } from "./animation/animation3dSystem";
 
 export {

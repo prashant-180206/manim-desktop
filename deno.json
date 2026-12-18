@@ -1,0 +1,11 @@
+{
+  "tasks": {
+    "dev": "deno run -A npm:vite@^7.0.4",
+    "check": "deno run -A npm:typescript@~5.8.3/tsc --noEmit -p tsconfig.json",
+    "build": "deno task check && deno run -A npm:vite@^7.0.4 build",
+    "preview": "deno run -A npm:vite@^7.0.4 preview",
+    "tauri": "deno run -A npm:@tauri-apps/cli@^2.12.4",
+    "validate-scene": "deno run -A skills/manim-web-scene-author/scripts/validate_scene.ts"
+  },
+  "nodeModulesDir": "auto"
+}

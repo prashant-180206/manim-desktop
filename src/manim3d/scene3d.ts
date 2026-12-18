@@ -15,8 +15,8 @@ import { Scene3DProperties } from "./scene3dProperties";
 | scene graph and the render loop, and takes an existing canvas exactly like
 | the 2D scene so the editor can reuse the `SceneCanvas` mounting pattern.
 |
-| Deliberately not implemented yet: animation system, tracker system,
-| grouping, OrbitControls.
+| Deliberately not implemented yet: tracker system, grouping, OrbitControls.
+| The animation system drives both mobjects and the polar camera.
 |
 */
 

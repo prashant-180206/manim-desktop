@@ -55,6 +55,9 @@ export const ANIMATION3D_ICONS: Record<Animation3DName, IconType> = {
   [Animation3DName.MoveTo]: FaArrowRight,
   [Animation3DName.Rotate]: FaRotate,
   [Animation3DName.Scale]: FaExpand,
+  [Animation3DName.ThetaTo]: FaRotate,
+  [Animation3DName.PhiTo]: FaRotate,
+  [Animation3DName.OrbitTo]: FaRotate,
 };
 
 export class Animation3DUI {
@@ -67,6 +70,18 @@ export class Animation3DUI {
       requiredParameters: animation.requiredParameters,
       create: (input: Animation3DInput) => {
         scene.animationSystem.addTo(mobj, animation.name, input);
+      },
+      icon: ANIMATION3D_ICONS[animation.name],
+    }));
+  }
+
+  /** Creation controls for the camera's polar-orbit animations. */
+  static getCameraAnimCreationUIData(scene: Scene3D): Anim3DCreationUiData[] {
+    return scene.camera.animations.supportedAnimations().map((animation) => ({
+      name: animation.name,
+      requiredParameters: animation.requiredParameters,
+      create: (input: Animation3DInput) => {
+        scene.animationSystem.addCamera(animation.name, input);
       },
       icon: ANIMATION3D_ICONS[animation.name],
     }));

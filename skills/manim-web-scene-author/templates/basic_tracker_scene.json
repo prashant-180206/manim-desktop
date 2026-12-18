@@ -1,0 +1,56 @@
+{
+  "format": "manim-web-scene",
+  "version": 3,
+  "name": "growing-circle.scene",
+  "savedAt": "2026-01-01T00:00:00.000Z",
+  "width": 1280,
+  "height": 720,
+  "sceneProperties": {
+    "backgroundColor": { "type": "color", "value": "#0b0b0f" },
+    "backgroundOpacity": { "type": "number", "value": 1 },
+    "aspectRatio": { "type": "string", "value": "free" }
+  },
+  "mobjects": [
+    {
+      "id": "circle-1",
+      "kind": "Circle",
+      "name": "Growing circle",
+      "visible": true,
+      "locked": false,
+      "properties": {
+        "opacity": { "type": "number", "value": 1 },
+        "position": { "type": "vector", "value": { "x": 0, "y": 0 } },
+        "scale": { "type": "vector", "value": { "x": 1, "y": 1 } },
+        "radius": { "type": "number", "value": 0.2 },
+        "color": { "type": "color", "value": "#58a6ff" },
+        "strokeColor": { "type": "color", "value": "#000000" },
+        "strokeWidth": { "type": "number", "value": 1 }
+      },
+      "children": []
+    }
+  ],
+  "animations": [
+    {
+      "targetId": "tracker-1",
+      "targetType": "tracker",
+      "name": "TrackerTo",
+      "start": 0,
+      "duration": 1.5,
+      "easing": "easeInOut",
+      "params": { "value": { "type": "number", "value": 1.2 } }
+    }
+  ],
+  "trackers": [
+    { "id": "tracker-1", "name": "t", "value": 0.2, "kind": "number" }
+  ],
+  "bindings": [
+    {
+      "trackerId": "tracker-1",
+      "mobjectId": "circle-1",
+      "property": "radius",
+      "expression": "t"
+    }
+  ],
+  "trackerConnections": [],
+  "timeline": { "currentTime": 0 }
+}

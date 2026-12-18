@@ -1,5 +1,6 @@
 import { Signal } from "@/manim/events/signal";
 import type { Scene3D } from "../scene3d";
+import type { Camera3D } from "../camera3d";
 import type { Mobject3D } from "../mobject/mobject3d";
 import { Animation3D } from "./animation3d";
 import { Animation3DName } from "./animation3dName";
@@ -50,8 +51,13 @@ export class Animation3DSystem {
     return this.addTo(mobj, animation, input);
   }
 
+  /** Add a camera animation (ThetaTo/PhiTo/OrbitTo). */
+  addCamera(animation: Animation3DName, input: Animation3DInput): string {
+    return this.addTo(this.scene.camera, animation, input);
+  }
+
   addTo(
-    target: Mobject3D,
+    target: Mobject3D | Camera3D,
     animation: Animation3DName,
     input: Animation3DInput,
   ): string {

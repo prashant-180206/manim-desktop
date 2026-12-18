@@ -8,6 +8,8 @@ import { Animation3DName } from "../animation/animation3dName";
 import type { Animation3DInput } from "../animation/animation3dProvider";
 import { Values3D } from "../utils/values3d";
 import type { Scene3DPropertiesData } from "../scene3dProperties";
+import { CAMERA3D_TARGET_ID } from "../camera3d";
+import type { Animation3DTargetType } from "../animation/animation3d";
 import { clone3, type Vector3Data } from "../utils/types3d";
 
 /*
@@ -19,9 +21,9 @@ import { clone3, type Vector3Data } from "../utils/types3d";
 | v3 document is not extended with 3D fields: a file is either a 2D scene or
 | a 3D scene, and each has its own version stream.
 |
-| Grouping and animation are not implemented for 3D yet, so `children` is
-| always empty and `animations` must be empty. The shapes reserve room for
-| both without changing the version later.
+| Grouping is not implemented for 3D yet, so `children` is always empty; the
+| shape reserves room for it without changing the version later. Animations
+| target mobjects or the single camera and share one timeline.
 |
 */
 
@@ -49,6 +51,8 @@ export interface SerializedMobject3D {
 
 export interface SerializedAnimation3D {
   targetId: string;
+  /** Missing on older files, where every target was a mobject. */
+  targetType?: Animation3DTargetType;
   name: string;
   start: number;
   duration: number;
@@ -160,6 +164,12 @@ const SUPPORTED_VALUE_TYPES = new Set<ValueType>([
   ValueType.vector,
 ]);
 
+const CAMERA_ANIMATION_NAMES = new Set<Animation3DName>([
+  Animation3DName.ThetaTo,
+  Animation3DName.PhiTo,
+  Animation3DName.OrbitTo,
+]);
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -248,6 +258,7 @@ export function serializeScene3D(
 
     animations.push({
       targetId: anim.target.id,
+      targetType: anim.target.animationTargetType,
       name: anim.name,
       start: scene.animationSystem.getStart(anim.id),
       duration: anim.duration,
@@ -522,9 +533,29 @@ export function parseScene3DDocument(input: unknown): Scene3DDocument {
     if (!isRecord(entry)) {
       throw new Error(`animations[${i}] must be an object.`);
     }
-    if (typeof entry.targetId !== "string" || !ids.has(entry.targetId)) {
+    const targetType: Animation3DTargetType =
+      entry.targetType === undefined
+        ? "mobject3d"
+        : (entry.targetType as Animation3DTargetType);
+
+    if (targetType !== "mobject3d" && targetType !== "camera3d") {
       throw new Error(
-        `animations[${i}].targetId '${String(entry.targetId)}' must reference an existing mobject.`,
+        `animations[${i}].targetType must be 'mobject3d' or 'camera3d'.`,
+      );
+    }
+
+    const isCameraTarget = targetType === "camera3d";
+
+    if (
+      typeof entry.targetId !== "string" ||
+      (isCameraTarget
+        ? entry.targetId !== CAMERA3D_TARGET_ID
+        : !ids.has(entry.targetId))
+    ) {
+      throw new Error(
+        isCameraTarget
+          ? `animations[${i}].targetId must be '${CAMERA3D_TARGET_ID}' for camera animations.`
+          : `animations[${i}].targetId '${String(entry.targetId)}' must reference an existing mobject.`,
       );
     }
     if (
@@ -533,6 +564,13 @@ export function parseScene3DDocument(input: unknown): Scene3DDocument {
     ) {
       throw new Error(
         `animations[${i}].name '${String(entry.name)}' is not a known 3D animation.`,
+      );
+    }
+    if (CAMERA_ANIMATION_NAMES.has(entry.name as Animation3DName) !== isCameraTarget) {
+      throw new Error(
+        isCameraTarget
+          ? `animations[${i}].name '${entry.name}' is not a camera animation.`
+          : `animations[${i}].name '${entry.name}' is camera-only.`,
       );
     }
     if (!isFiniteNumber(entry.start) || entry.start < 0) {
@@ -553,9 +591,30 @@ export function parseScene3DDocument(input: unknown): Scene3DDocument {
         );
       }
     }
+
+    if (isCameraTarget) {
+      const animationName = entry.name as Animation3DName;
+      const requiredParams =
+        animationName === Animation3DName.ThetaTo
+          ? ["theta"]
+          : animationName === Animation3DName.PhiTo
+          ? ["phi"]
+          : ["theta", "phi"];
+
+      for (const key of requiredParams) {
+        const param = params[key];
+        if (!param || param.type !== ValueType.number) {
+          throw new Error(
+            `animations[${i}].params.${key} must be a number for ${animationName}.`,
+          );
+        }
+      }
+    }
+
     validatedAnimations.push({
       targetId: entry.targetId,
-      name: entry.name,
+      targetType,
+      name: entry.name as Animation3DName,
       start: entry.start,
       duration: entry.duration,
       easing: entry.easing,
@@ -638,8 +697,18 @@ export function applyScene3D(
       scene.applySceneProperties();
     }
 
+    // Camera animations capture their start angles when created, so restore
+    // the authored orbit before rebuilding the timeline.
+    scene.camera.camera.fov = document.camera.fov;
+    scene.camera.theta = document.camera.theta ?? 0;
+    scene.camera.phi = document.camera.phi ?? 90;
+    scene.camera.setTarget(document.camera.target);
+
     for (const serialized of document.animations) {
-      const target = scene.mobjectManager.get(serialized.targetId);
+      const isCameraTarget = serialized.targetType === "camera3d";
+      const target = isCameraTarget
+        ? scene.camera
+        : scene.mobjectManager.get(serialized.targetId);
       if (!target) continue;
 
       const easingKey = serialized.easing as keyof typeof Easing;
@@ -665,10 +734,6 @@ export function applyScene3D(
       scene.animationSystem.restore(animInstance, serialized.start);
     }
 
-    scene.camera.camera.fov = document.camera.fov;
-    scene.camera.theta = document.camera.theta ?? 0;
-    scene.camera.phi = document.camera.phi ?? 90;
-    scene.camera.setTarget(document.camera.target);
     scene.animationSystem.setCurrentTime(document.timeline.currentTime);
     scene.render();
 

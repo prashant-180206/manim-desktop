@@ -1,6 +1,12 @@
 import * as THREE from "three";
 import { PIXELS_PER_UNIT } from "@/manim/utils/units";
+import { Animation3DProvider } from "./animation/animation3dProvider";
+import { Camera3DAnimationRegistry } from "./animation/camera3dAnimationRegistry";
 import type { Vector3Data } from "./utils/types3d";
+
+/** Stable animation target id for the single camera in a 3D scene. */
+export const CAMERA3D_TARGET_ID = "camera-3d";
+export const CAMERA3D_TARGET_NAME = "3D Camera";
 
 /*
 |--------------------------------------------------------------------------
@@ -36,6 +42,15 @@ export interface Camera3DOptions {
 export class Camera3D {
   readonly camera: THREE.PerspectiveCamera;
 
+  /** Animation target identity, mirroring `Mobject3D` for the timeline. */
+  readonly id = CAMERA3D_TARGET_ID;
+
+  name = CAMERA3D_TARGET_NAME;
+
+  readonly animationTargetType = "camera3d" as const;
+
+  readonly animations = new Animation3DProvider<Camera3D>(this);
+
   /** Point the camera looks at; also the centre of the focus plane. */
   readonly target = new THREE.Vector3();
 
@@ -65,6 +80,7 @@ export class Camera3D {
       this.phi = options.phi;
     }
 
+    Camera3DAnimationRegistry.registerBaseAnimations(this);
     this.frame();
   }
 

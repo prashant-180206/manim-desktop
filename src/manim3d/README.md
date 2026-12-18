@@ -18,8 +18,9 @@ src/components/editor3d/         Editor3DShell + panels + history + files
 ```
 
 - `Editor3DShell` renders one sidebar panel at a time: **Scene**, **Inspector**,
-  **Camera**. The bottom panel is the shared `ConsolePanel`; there is no 3D
-  timeline because the engine has no animation system yet.
+  **Camera**. The bottom panel is the shared `ConsolePanel`; the engine has
+  mobject and camera animations but no dedicated 3D timeline panel yet (the
+  Camera panel exposes compact playback controls).
 - File menu: Save / Open / Close, plus Undo / Redo and the keyboard shortcuts
   (`Ctrl+S`, `Ctrl+O`, `Ctrl+Z`, `Ctrl+Shift+Z`). Undo/redo is snapshot-based
   and session-only (`src/components/editor3d/scene3dHistory.ts`).
@@ -142,27 +143,29 @@ hasScene3DContent(scene)           // true when at least one mobject exists
 
 Rules:
 
-- The document stores the camera (`fov`, `target`), every root mobject with its
-  id/kind/name/visibility/lock and all serialised `Value` properties, plus
-  `timeline.currentTime`.
+- The document stores the camera (`fov`, `target`, `theta`, `phi`), every root
+  mobject with its id/kind/name/visibility/lock and all serialised `Value`
+  properties, animations (with `targetType: "mobject3d" | "camera3d"`) and
+  `timeline.currentTime`. Camera-only animations target id `camera-3d`.
 - Validation runs before any mutation. If restore throws, `applyScene3D` leaves
   the scene empty rather than half-built.
-- `children` always serialises as `[]` and `animations` must be empty; the
-  shape reserves room for grouping and animation without a version bump.
+- `children` always serialises as `[]`; the shape reserves room for grouping
+  without a version bump.
 - Do not extend the 2D `manim-web-scene` v3 document with 3D fields.
 
 ## Deliberately deferred
 
 - Grouping / `Mobject3DNode` tree, reparenting and z-order changes.
-- Animation and tracker systems, and therefore a 3D timeline.
-- OrbitControls, pan/zoom/drag and camera presets (the camera is framed on +z).
+- 3D trackers, property bindings and a dedicated timeline panel.
+- OrbitControls drag/pan/zoom and saved camera presets. Polar `theta`/`phi`
+  sliders and `ThetaTo` / `PhiTo` / `OrbitTo` animations are available.
 - Marquee selection, transform gizmos and object duplication.
 
 ## Suggested next steps
 
 1. Add `mobject/helpers/Mobject3DNode.ts` + `Mobject3DTree.ts`, then grow
    `Mobject3DManager` to match the 2D tree API (group, reorder, restore).
-2. Add an animation system and timeline before wiring trackers and property
-   bindings; 3-axis bindings and rotation need a separate design.
-3. Add `OrbitControls` behind the camera panel and keep `Camera3D.frame()` as
-   the single world↔screen framing authority.
+2. Add a dedicated timeline panel around `Animation3DUI`, then wire trackers
+   and property bindings; 3-axis bindings and rotation need a separate design.
+3. Add `OrbitControls` drag/pan/zoom behind the camera panel and keep
+   `Camera3D.frame()` as the single world↔screen framing authority.

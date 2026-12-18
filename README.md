@@ -14,11 +14,13 @@ React owns the editor shells and consumes the UI adapter classes in
 > modifier-click multi-selection are wired; dragging and marquee selection
 > still happen through the panels. The 3D Studio at `/scene3d` can create,
 > select, inspect, transform, save/open and undo/redo cubes, spheres, cylinders,
-> cones, prisms, tori, arrows, lines, dots and parametric surfaces; 3D
-> animations, trackers and grouping are not implemented yet.
+> cones, prisms, tori, arrows, lines, dots and parametric surfaces. It has
+> mobject animations plus polar camera controls and `ThetaTo` / `PhiTo` /
+> `OrbitTo` camera animations; 3D trackers and grouping are not implemented yet.
 
 For agent-oriented context, invariants and change recipes, see
-[`AGENTS.md`](./AGENTS.md).
+[`AGENTS.md`](./AGENTS.md). For AI agents that need to author or adjust scene
+files, use [`skills/manim-web-scene-author/`](./skills/manim-web-scene-author/SKILL.md).
 
 ## Editor features
 
@@ -74,21 +76,21 @@ For agent-oriented context, invariants and change recipes, see
 
 ### Prerequisites
 
-- Node.js 20.19+ (required by Vite 7)
-- pnpm
+- Deno (this project uses Deno tasks; no separate Node/pnpm install is needed)
 - Rust toolchain and the platform dependencies for Tauri 2 (desktop only)
 
 ### Scripts
 
 ```bash
-pnpm install
+deno task dev          # start the web app at http://localhost:1420
+deno task check        # type-check only (tsc --noEmit)
+deno task build        # type-check and build the web app (tsc && vite build)
+deno task preview      # preview the production web build
 
-pnpm dev          # start the web app at http://localhost:1420
-pnpm build        # type-check and build the web app (tsc && vite build)
-pnpm preview      # preview the production web build
+deno task tauri dev    # run as a desktop app
+deno task tauri build  # package the desktop app
 
-pnpm tauri dev    # run as a desktop app
-pnpm tauri build  # package the desktop app
+deno task validate-scene path/to/scene.json   # check a scene file
 ```
 
 ## Keyboard shortcuts

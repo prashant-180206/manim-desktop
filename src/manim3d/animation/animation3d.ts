@@ -1,7 +1,7 @@
 import type { Animation3DInput } from "./animation3dProvider";
 import { Animation3DName } from "./animation3dName";
 
-export type Animation3DTargetType = "mobject3d";
+export type Animation3DTargetType = "mobject3d" | "camera3d";
 
 export interface Animation3DTarget {
   readonly id: string;

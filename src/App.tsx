@@ -1,11 +1,10 @@
 import "./App.css";
 import { Route, Routes } from "react-router-dom";
-import Home from "./pages/home";
 import Scene from "./pages/scene";
 import Scene3D from "./pages/scene3d";
 import { ManimProvider } from "./context/manimContext";
 import { Scene3DProvider } from "./context/scene3dContext";
-import ValuesPage from "./pages/values";
+
 
 function App() {
   return (
@@ -21,8 +20,6 @@ function App() {
             </Scene3DProvider>
           }
         />
-        <Route path="/playground" element={<Home />} />
-        <Route path="/values" element={<ValuesPage />} />
       </Routes>
     </ManimProvider>
   );
