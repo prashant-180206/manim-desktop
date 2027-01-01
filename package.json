@@ -1,7 +1,18 @@
 {
   "name": "web-manim",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.10.0",
+  "description": "A browser-first, Manim-inspired animation editor with Canvas 2D and three.js engines.",
+  "license": "MIT",
+  "author": "Prashant Suthar",
+  "homepage": "https://github.com/prashant-180206/manim-web#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/prashant-180206/manim-web.git"
+  },
+  "bugs": {
+    "url": "https://github.com/prashant-180206/manim-web/issues"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

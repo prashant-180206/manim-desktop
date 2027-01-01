@@ -1,8 +1,22 @@
 # web-manim
 
+<p align="center">
+  <img src="./public/logo.svg" alt="web-manim logo" width="128" height="128" />
+</p>
+
+<p align="center">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" /></a>
+  <a href="https://github.com/prashant-180206/manim-web/releases"><img src="https://img.shields.io/github/v/release/prashant-180206/manim-web?label=release" alt="Latest release" /></a>
+  <a href="https://github.com/prashant-180206/manim-web/actions/workflows/ci.yml"><img src="https://github.com/prashant-180206/manim-web/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+</p>
+
 A browser-first, Manim-inspired animation editor built on a custom Canvas 2D
 scene engine and a three.js 3D engine. The app runs as a Vite web app and can
 also be shipped as a desktop app with Tauri 2.
+
+<p align="center">
+  <img src="./docs/screenshot.png" alt="web-manim Scene Studio screenshot" width="900" />
+</p>
 
 The engines live in [`src/manim`](./src/manim) (2D) and
 [`src/manim3d`](./src/manim3d) (3D) and are intentionally framework-agnostic:
@@ -509,12 +523,12 @@ src-tauri/                       # Tauri 2 desktop shell (Rust)
 No browser or smoke tests are configured. Use code-level checks:
 
 ```bash
-pnpm exec tsc --noEmit
-pnpm build
+deno task check
+deno task build
 ```
 
-`pnpm build` runs `tsc` and `vite build`. The production build currently emits a
-chunk-size warning (the bundle is ~934 kB minified); it is not an error.
+`deno task build` runs `tsc` and `vite build`. The production build currently
+emits a chunk-size warning (the bundle is ~934 kB minified); it is not an error.
 
 ## Known limitations
 
@@ -550,3 +564,20 @@ chunk-size warning (the bundle is ~934 kB minified); it is not an error.
 5. Add multi-object property editing.
 6. Replace the template Tauri command with real desktop integrations.
 7. Grow the 3D Studio: grouping/layers, OrbitControls, animations and trackers.
+
+## Releases
+
+The current release is **v0.10.0**. See the
+[Releases](https://github.com/prashant-180206/manim-web/releases) page for
+downloadable builds and the [Changelog](./CHANGELOG.md) for release history.
+
+## Contributing
+
+Contributions are welcome! See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for the
+development setup, coding conventions and pull-request checklist. By
+participating, you agree to follow our
+[Code of Conduct](./.github/CODE_OF_CONDUCT.md).
+
+## License
+
+web-manim is released under the [MIT License](./LICENSE).

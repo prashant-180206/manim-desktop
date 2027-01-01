@@ -709,7 +709,12 @@ export function EditorShell({ scene }: EditorShellProps) {
         >
           <header className="flex h-9 shrink-0 items-center gap-2 border-b border-border/70 bg-sidebar px-2 text-sidebar-foreground">
             <div className="flex items-center gap-2 pl-1">
-              <Boxes className="size-4 text-primary" />
+              <img
+                src="/logo.svg"
+                alt=""
+                aria-hidden="true"
+                className="size-5 shrink-0"
+              />
               <span className="text-xs font-semibold tracking-wide">
                 manim-web
               </span>

@@ -1,0 +1,59 @@
+name: Feature request
+description: Suggest an idea or improvement for web-manim.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an improvement! Please describe the problem and
+        the outcome you want, rather than only the implementation.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / motivation
+      description: What problem does this solve, or what is frustrating today?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the behaviour or API you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any other approaches or workarounds you have tried.
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Area
+      options:
+        - 2D Scene Studio
+        - 3D Studio
+        - Mobjects / primitives
+        - Animations / trackers
+        - Scene files / serialization
+        - Desktop app (Tauri)
+        - Documentation / tooling
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Mockups, reference links, Manim concepts or related issues.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and discussions for similar requests.
+          required: true
+        - label: I am willing to contribute an implementation if possible.
+          required: false

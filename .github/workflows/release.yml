@@ -1,0 +1,78 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-web:
+    name: Build web app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Verify tag matches package version
+        run: |
+          VERSION="$(deno eval 'console.log(JSON.parse(Deno.readTextFileSync("package.json")).version)')"
+          if [ "v${VERSION}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package.json version v${VERSION}" >&2
+            exit 1
+          fi
+
+      - name: Type-check
+        run: deno task check
+
+      - name: Build web app
+        run: deno task build
+
+      - name: Package web build
+        run: |
+          cd dist
+          zip -r "../web-manim-${GITHUB_REF_NAME}.zip" .
+
+      - name: Upload web build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web-manim-${{ github.ref_name }}.zip
+
+  publish:
+    name: Publish GitHub Release
+    needs: build-web
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download web build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+
+      - name: Prepare release notes
+        run: |
+          NOTES=".github/release-notes/${GITHUB_REF_NAME}.md"
+          if [ -f "$NOTES" ]; then
+            cp "$NOTES" release-body.md
+          else
+            : > release-body.md
+          fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: web-manim ${{ github.ref_name }}
+          body_path: release-body.md
+          generate_release_notes: true
+          files: web-manim-${{ github.ref_name }}.zip
+          fail_on_unmatched_files: true

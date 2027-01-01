@@ -1,8 +1,10 @@
 [package]
 name = "web-manim"
-version = "0.1.0"
-description = "A Tauri App"
-authors = ["you"]
+version = "0.10.0"
+description = "A browser-first, Manim-inspired animation editor"
+authors = ["Prashant Suthar"]
+license = "MIT"
+repository = "https://github.com/prashant-180206/manim-web"
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="logo-title logo-desc">
+  <title id="logo-title">web-manim</title>
+  <desc id="logo-desc">A stylized gradient M with an animated motion curve and playhead on a dark rounded tile.</desc>
+  <defs>
+    <linearGradient id="bg" x1="48" y1="32" x2="464" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0b1124"/>
+      <stop offset="0.55" stop-color="#111a33"/>
+      <stop offset="1" stop-color="#1a1438"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(256 196) rotate(90) scale(250)">
+      <stop offset="0" stop-color="#6366f1" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mark" x1="120" y1="120" x2="400" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="0.5" stop-color="#6384ff"/>
+      <stop offset="1" stop-color="#c084fc"/>
+    </linearGradient>
+    <clipPath id="tileClip">
+      <rect x="16" y="16" width="480" height="480" rx="112"/>
+    </clipPath>
+  </defs>
+
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
+
+  <g clip-path="url(#tileClip)">
+    <rect x="16" y="16" width="480" height="480" fill="url(#glow)"/>
+    <g stroke="#ffffff" stroke-opacity="0.045" stroke-width="3">
+      <path d="M0 176H512M0 256H512M0 336H512"/>
+      <path d="M176 0V512M256 0V512M336 0V512"/>
+    </g>
+  </g>
+
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="8"/>
+
+  <path d="M148 322V130L256 264L364 130V322" fill="none" stroke="#6366f1" stroke-opacity="0.28" stroke-width="86" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M148 322V130L256 264L364 130V322" fill="none" stroke="url(#mark)" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <path d="M126 386C196 416 316 416 386 386" fill="none" stroke="url(#mark)" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="386" cy="386" r="14" fill="#fbbf24"/>
+</svg>
